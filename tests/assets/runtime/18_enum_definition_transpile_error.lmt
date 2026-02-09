@@ -1,0 +1,8 @@
+def Color as enum {
+    Red,
+    Blue,
+}
+
+fun main() {
+    print("ok");
+}

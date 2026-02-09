@@ -1,0 +1,11 @@
+fun os_read_file(str path) -> (str content) {
+    let str content = __read_file(path);
+}
+
+fun os_write_file(str path, str content) {
+    __write_file(path, content);
+}
+
+fun os_append_file(str path, str content) {
+    __append_file(path, content);
+}

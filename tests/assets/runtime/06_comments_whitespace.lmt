@@ -1,0 +1,7 @@
+// Line comments should be ignored.
+/* block comments should also be ignored */
+fun main() {
+    let int x = 10;
+    let int y = 7;
+    print(x - y);
+}

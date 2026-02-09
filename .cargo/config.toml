@@ -1,0 +1,2 @@
+[alias]
+lmt-test = "run --bin lmt_test"

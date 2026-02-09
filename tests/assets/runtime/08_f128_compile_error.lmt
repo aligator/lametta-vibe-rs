@@ -1,0 +1,4 @@
+fun main() {
+    let f128 x = 1;
+    print(x);
+}

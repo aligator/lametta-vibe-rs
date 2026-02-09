@@ -1,0 +1,27 @@
+def GuildState as struct {
+    int rank;
+    int renown;
+    int vault;
+}
+
+def GuildOps as methodmap binds GuildState {
+    fun new(int rank, int renown, int vault) -> (ref GuildOps! this) {
+        GuildState storage = {rank = rank, renown = renown, vault = vault};
+        this = bind<GuildOps>(storage);
+    }
+
+    fun promote(int delta):
+        this.rank = this.rank + delta;
+
+    fun add_renown(int delta):
+        this.renown = this.renown + delta;
+
+    fun rank() -> (int out):
+        out = this.rank;
+
+    fun renown() -> (int out):
+        out = this.renown;
+
+    fun vault() -> (int out):
+        out = this.vault;
+}

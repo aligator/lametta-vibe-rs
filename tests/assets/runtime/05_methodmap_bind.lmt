@@ -1,0 +1,18 @@
+def Person as struct {
+    uint age;
+}
+
+def PersonMethods as methodmap binds Person {
+    fun new(uint age) -> (ref PersonMethods! this) {
+        Person storage = {age = age};
+        this = bind<PersonMethods>(storage);
+    }
+
+    fun agePlusOne() -> (uint out):
+        out = this.age + 1;
+}
+
+fun main() {
+    person = PersonMethods.new(41);
+    print(person.agePlusOne());
+}

@@ -1,0 +1,8 @@
+fun (int x) -> (int y) {
+    let int y = x;
+    return y;
+}
+
+fun main() {
+    print("ok");
+}

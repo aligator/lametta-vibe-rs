@@ -1,0 +1,162 @@
+include "fmt";
+include "os";
+include "bufio";
+include "strconv";
+include "strings";
+fun print_help() {
+    fmt.println("Todo CLI");
+    fmt.println("Type /add to add a task (prompt mode).");
+    fmt.println("Commands:");
+    fmt.println("  /list  - show numbered tasks");
+    fmt.println("  /add   - add a new task (prompt)");
+    fmt.println("  /add X - add task X directly");
+    fmt.println("  /del   - delete task by number (prompt)");
+    fmt.println("  /del N - delete task N directly");
+    fmt.println("  /save  - no-op (tasks are auto-saved)");
+    fmt.println("  /help  - show this help");
+    fmt.println("  /exit  - quit");
+}
+fun ensure_store() {
+    current = os.read_file("out/todo_report.txt");
+    if current == "" {
+        os.write_file("out/todo_report.txt", "");
+        os.append_file("out/todo_report.txt", "buy milk\n");
+        os.append_file("out/todo_report.txt", "write tests\n");
+        os.append_file("out/todo_report.txt", "ship feature\n");
+    }
+}
+fun normalize_store() {
+    content = os.read_file("out/todo_report.txt");
+    fixed = strings.replace_all(content, "\\r", "");
+    fixed = strings.replace_all(fixed, "\\n", "\n");
+    if fixed != content {
+        os.write_file("out/todo_report.txt", fixed);
+    }
+}
+fun list_tasks() {
+    fmt.println("--- Tasks ---");
+    content = os.read_file("out/todo_report.txt");
+    lines = strings.lines(content);
+    idx = 1;
+    has_tasks = 0;
+    for line in lines {
+        if line != "" {
+            fmt.println(idx, ": ", line);
+            idx = idx + 1;
+            has_tasks = 1;
+        }
+    }
+    if has_tasks == 0 {
+        fmt.println("(no tasks)");
+    }
+}
+fun add_task_text(str task) {
+    if task == "" {
+        fmt.println("empty task ignored");
+        return;
+    }
+    os.append_file("out/todo_report.txt", task);
+    os.append_file("out/todo_report.txt", "\n");
+    fmt.println("added and saved");
+}
+fun add_task() {
+    fmt.println("Enter task:");
+    task = bufio.read_line();
+    add_task_text(task);
+}
+fun delete_task_text(str n) {
+    target = strconv.atoi(n);
+    if target < 1 {
+        fmt.println("invalid number");
+        return;
+    }
+    delete_task_by_number(target);
+}
+fun delete_task_prompt() {
+    fmt.println("Enter task number to delete:");
+    n = bufio.read_line();
+    delete_task_text(n);
+}
+fun delete_task_by_number(int target) {
+    content = os.read_file("out/todo_report.txt");
+    lines = strings.lines(content);
+    os.write_file("out/todo_report.txt", "");
+    idx = 1;
+    removed = 0;
+    for line in lines {
+        if line != "" {
+            if idx == target {
+                removed = 1;
+            }
+            else {
+                os.append_file("out/todo_report.txt", line);
+                os.append_file("out/todo_report.txt", "\n");
+            }
+            idx = idx + 1;
+        }
+    }
+    if removed == 1 {
+        fmt.println("deleted task");
+    }
+    else {
+        fmt.println("invalid line number");
+    }
+}
+fun repl() {
+    cmd = bufio.read_line();
+    if cmd == "" {
+        fmt.println("bye");
+        return;
+    }
+    if cmd == "/exit" {
+        fmt.println("bye");
+        return;
+    }
+    if cmd == "/help" {
+        print_help();
+        repl();
+        return;
+    }
+    if cmd == "/list" {
+        list_tasks();
+        repl();
+        return;
+    }
+    if cmd == "/add" {
+        add_task();
+        repl();
+        return;
+    }
+    if strings.has_prefix(cmd, "/add ") {
+        task = strings.trim_prefix(cmd, "/add ");
+        add_task_text(task);
+        repl();
+        return;
+    }
+    if cmd == "/del" {
+        delete_task_prompt();
+        repl();
+        return;
+    }
+    if strings.has_prefix(cmd, "/del ") {
+        n = strings.trim_prefix(cmd, "/del ");
+        delete_task_text(n);
+        repl();
+        return;
+    }
+    if cmd == "/save" {
+        fmt.println("already saved");
+        repl();
+        return;
+    }
+    fmt.println("unknown command");
+    fmt.println("type /help");
+    repl();
+}
+fun main() {
+    print_help();
+    ensure_store();
+    normalize_store();
+    fmt.println("loaded existing tasks");
+    repl();
+}

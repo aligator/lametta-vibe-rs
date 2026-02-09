@@ -1,0 +1,3 @@
+fun strconv_atoi(str text) -> (int value) {
+    let int value = __atoi(text);
+}

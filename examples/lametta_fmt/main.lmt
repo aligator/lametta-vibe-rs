@@ -1,0 +1,106 @@
+include "fmt";
+include "os";
+include "bufio";
+include "strings";
+
+fun contains_open_brace(str line) -> (bool out) {
+    out = strings.replace_all(line, "{", "") != line;
+}
+
+fun starts_with_close_brace(str line) -> (bool out) {
+    out = strings.has_prefix(line, "}");
+}
+
+fun has_content(str line) -> (bool out) {
+    out = line != "";
+}
+
+fun left_trim(str text) -> (str out) {
+    out = text;
+    keep = 1;
+
+    while keep == 1 {
+        if strings.has_prefix(out, " ") {
+            out = strings.trim_prefix(out, " ");
+        } else {
+            if strings.has_prefix(out, "\t") {
+                out = strings.trim_prefix(out, "\t");
+            } else {
+                keep = 0;
+            }
+        }
+    }
+}
+
+fun normalize_layout(str source) -> (str out) {
+    out = source;
+    out = strings.replace_all(out, "\r", "");
+    out = strings.replace_all(out, "\t", "    ");
+
+    // Simple structural normalization.
+    out = strings.replace_all(out, "}", "\n}\n");
+    out = strings.replace_all(out, ";", ";\n");
+    out = strings.replace_all(out, "}\nelse", "} else");
+}
+
+fun emit_indent(str output_path, int indent) {
+    i = 0;
+    while i < indent {
+        os.append_file(output_path, "    ");
+        i = i + 1;
+    }
+}
+
+fun emit_line(str output_path, int indent, str line) {
+    emit_indent(output_path, indent);
+    os.append_file(output_path, line);
+    os.append_file(output_path, "\n");
+}
+
+fun format_file(str input_path, str output_path) {
+    source = os.read_file(input_path);
+    normalized = normalize_layout(source);
+    lines = strings.lines(normalized);
+
+    os.write_file(output_path, "");
+    indent = 0;
+
+    for raw in lines {
+        line = left_trim(raw);
+
+        if has_content(line) {
+            if starts_with_close_brace(line) {
+                if indent > 0 {
+                    indent = indent - 1;
+                }
+            }
+
+            emit_line(output_path, indent, line);
+
+            if contains_open_brace(line) {
+                indent = indent + 1;
+            }
+        }
+    }
+}
+
+fun main() {
+    fmt.println("Lametta Formatter (Lametta implementation)");
+    fmt.println("Input file path:");
+    input_path = bufio.read_line();
+
+    if input_path == "" {
+        fmt.println("No input path provided.");
+        return;
+    }
+
+    fmt.println("Output file path:");
+    output_path = bufio.read_line();
+    if output_path == "" {
+        fmt.println("No output path provided.");
+        return;
+    }
+
+    format_file(input_path, output_path);
+    fmt.println("Formatting complete.");
+}

@@ -1,0 +1,8 @@
+fun add(a: int, b: int) -> (int sum) {
+    let int sum = a + b;
+    return sum;
+}
+
+fun main() {
+    print(add(1, 2));
+}

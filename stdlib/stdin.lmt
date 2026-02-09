@@ -1,0 +1,7 @@
+fun bufio_read_all() -> (str text) {
+    let str text = __read_stdin();
+}
+
+fun bufio_read_line() -> (str line) {
+    let str line = __read_line();
+}

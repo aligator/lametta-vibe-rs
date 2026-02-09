@@ -1,0 +1,6 @@
+fun main() {
+    s = "abc";
+    if s.starts_with("a") {
+        print("yes");
+    }
+}

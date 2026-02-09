@@ -1,0 +1,27 @@
+fun ensure_store() {
+    a = os.read_file("out/rpg_items.txt");
+    if a == "" {
+        os.write_file("out/rpg_items.txt", "");
+    }
+
+    b = os.read_file("out/rpg_quests.txt");
+    if b == "" {
+        os.write_file("out/rpg_quests.txt", "");
+    }
+
+    c = os.read_file("out/rpg_gold_tx.txt");
+    if c == "" {
+        os.write_file("out/rpg_gold_tx.txt", "0\n");
+    }
+}
+
+fun total_gold() -> (int out) {
+    content = os.read_file("out/rpg_gold_tx.txt");
+    lines = strings.lines(content);
+    out = 0;
+    for line in lines {
+        if line != "" {
+            out = out + strconv.atoi(line);
+        }
+    }
+}

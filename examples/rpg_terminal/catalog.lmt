@@ -1,0 +1,37 @@
+fun print_item_label(int item_id) {
+    match item_id with {
+        1 => fmt.println("Potion");
+        2 => fmt.println("Iron Sword");
+        3 => fmt.println("Mana Orb");
+        4 => fmt.println("Dragon Scale");
+        _ => fmt.println("Unknown");
+    }
+}
+
+fun print_quest_label(int quest_id) {
+    match quest_id with {
+        1 => fmt.println("Clear Goblin Cave");
+        2 => fmt.println("Escort Caravan");
+        3 => fmt.println("Defeat Wyrm");
+        _ => fmt.println("Unknown Quest");
+    }
+}
+
+fun item_value(int item_id) -> (int out) {
+    match item_id with {
+        1 => out = 10;
+        2 => out = 35;
+        3 => out = 25;
+        4 => out = 80;
+        _ => out = 0;
+    }
+}
+
+fun quest_reward(int quest_id) -> (int out) {
+    match quest_id with {
+        1 => out = 40;
+        2 => out = 70;
+        3 => out = 150;
+        _ => out = 0;
+    }
+}

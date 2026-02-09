@@ -1,0 +1,11 @@
+fun add_all(head: int, tail: int ...) -> (int out) {
+    running = head;
+    for x in tail {
+        running = running + x;
+    }
+    out = running;
+}
+
+fun rank_bonus(int gold) -> (int out) {
+    out = gold / 100;
+}

@@ -1,0 +1,6 @@
+fun main() {
+    do {
+        print("x");
+        return;
+    } while true;
+}

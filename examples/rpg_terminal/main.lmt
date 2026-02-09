@@ -1,0 +1,255 @@
+include "fmt";
+include "os";
+include "bufio";
+include "strconv";
+include "strings";
+
+include "examples/rpg_terminal/catalog.lmt";
+include "examples/rpg_terminal/math_ops.lmt";
+include "examples/rpg_terminal/guild.lmt";
+include "examples/rpg_terminal/storage.lmt";
+
+fun help() {
+    fmt.println("Retro RPG Terminal");
+    fmt.println("Commands:");
+    fmt.println("  /loot    - add item drops");
+    fmt.println("  /quest   - mark a quest complete");
+    fmt.println("  /gold    - add signed gold transaction");
+    fmt.println("  /inv     - show inventory counts + value");
+    fmt.println("  /quests  - show completed quest counts");
+    fmt.println("  /status  - show guild summary");
+    fmt.println("  /report  - write out/rpg_report.txt");
+    fmt.println("  /help    - show help");
+    fmt.println("  /exit    - quit");
+}
+
+fun add_loot() {
+    fmt.println("item id? (1 Potion, 2 Sword, 3 Orb, 4 Scale)");
+    id_text = bufio.read_line();
+    id = strconv.atoi(id_text);
+    if id < 1 {
+        fmt.println("invalid item id");
+        return;
+    }
+    if id > 4 {
+        fmt.println("invalid item id");
+        return;
+    }
+
+    fmt.println("amount?");
+    n = strconv.atoi(bufio.read_line());
+    if n < 1 {
+        fmt.println("amount must be positive");
+        return;
+    }
+
+    while n > 0 {
+        os.append_file("out/rpg_items.txt", id_text);
+        os.append_file("out/rpg_items.txt", "\n");
+        n = n - 1;
+    }
+
+    fmt.println("loot saved");
+}
+
+fun add_quest() {
+    fmt.println("quest id? (1 Cave, 2 Caravan, 3 Wyrm)");
+    q_text = bufio.read_line();
+    q = strconv.atoi(q_text);
+    if q < 1 {
+        fmt.println("invalid quest id");
+        return;
+    }
+    if q > 3 {
+        fmt.println("invalid quest id");
+        return;
+    }
+
+    os.append_file("out/rpg_quests.txt", q_text);
+    os.append_file("out/rpg_quests.txt", "\n");
+
+    fmt.println("quest logged");
+}
+
+fun add_gold_tx() {
+    fmt.println("gold delta? (example: 50 or -20)");
+    t = bufio.read_line();
+    os.append_file("out/rpg_gold_tx.txt", t);
+    os.append_file("out/rpg_gold_tx.txt", "\n");
+    fmt.println("gold transaction saved");
+}
+
+fun show_inventory() {
+    content = os.read_file("out/rpg_items.txt");
+    lines = strings.lines(content);
+    i1 = 0;
+    i2 = 0;
+    i3 = 0;
+    i4 = 0;
+
+    for line in lines {
+        if line != "" {
+            id = strconv.atoi(line);
+            if id == 1 {
+                i1 = i1 + 1;
+            }
+            if id == 2 {
+                i2 = i2 + 1;
+            }
+            if id == 3 {
+                i3 = i3 + 1;
+            }
+            if id == 4 {
+                i4 = i4 + 1;
+            }
+        }
+    }
+
+    fmt.println("Potion x", i1);
+    fmt.println("Iron Sword x", i2);
+    fmt.println("Mana Orb x", i3);
+    fmt.println("Dragon Scale x", i4);
+
+    v1 = i1 * item_value(1);
+    v2 = i2 * item_value(2);
+    v3 = i3 * item_value(3);
+    v4 = i4 * item_value(4);
+    total = add_all(v1, v2, v3, v4);
+    fmt.println("inventory value=", total);
+}
+
+fun show_quests() {
+    content = os.read_file("out/rpg_quests.txt");
+    lines = strings.lines(content);
+    q1 = 0;
+    q2 = 0;
+    q3 = 0;
+
+    for line in lines {
+        if line != "" {
+            id = strconv.atoi(line);
+            if id == 1 {
+                q1 = q1 + 1;
+            }
+            if id == 2 {
+                q2 = q2 + 1;
+            }
+            if id == 3 {
+                q3 = q3 + 1;
+            }
+        }
+    }
+
+    fmt.println("Clear Goblin Cave x", q1);
+    fmt.println("Escort Caravan x", q2);
+    fmt.println("Defeat Wyrm x", q3);
+}
+
+fun show_status() {
+    gold = total_gold();
+    content = os.read_file("out/rpg_quests.txt");
+    lines = strings.lines(content);
+    q1 = 0;
+    q2 = 0;
+    q3 = 0;
+    for line in lines {
+        if line != "" {
+            id = strconv.atoi(line);
+            if id == 1 {
+                q1 = q1 + 1;
+            }
+            if id == 2 {
+                q2 = q2 + 1;
+            }
+            if id == 3 {
+                q3 = q3 + 1;
+            }
+        }
+    }
+    quests_done = add_all(q1, q2, q3);
+    reward_gold = (q1 * quest_reward(1)) + (q2 * quest_reward(2)) + (q3 * quest_reward(3));
+    vault_gold = gold + reward_gold;
+
+    guild = GuildOps.new(1, quests_done, vault_gold);
+    guild.promote(vault_gold |> rank_bonus());
+    guild.add_renown(quests_done);
+
+    badge = 'R';
+    fmt.println("badge=", badge);
+    fmt.println("gold=", guild.vault());
+    fmt.println("rank=", guild.rank());
+    fmt.println("renown=", guild.renown());
+}
+
+fun write_report() {
+    os.write_file("out/rpg_report.txt", "Retro RPG Terminal Report\n");
+    os.append_file("out/rpg_report.txt", "Inventory lines:\n");
+    os.append_file("out/rpg_report.txt", os.read_file("out/rpg_items.txt"));
+    os.append_file("out/rpg_report.txt", "Quest lines:\n");
+    os.append_file("out/rpg_report.txt", os.read_file("out/rpg_quests.txt"));
+    os.append_file("out/rpg_report.txt", "Gold tx lines:\n");
+    os.append_file("out/rpg_report.txt", os.read_file("out/rpg_gold_tx.txt"));
+    fmt.println("wrote out/rpg_report.txt");
+}
+
+fun repl() {
+    running = 1;
+    while running == 1 {
+        cmd = bufio.read_line();
+
+        if cmd == "" {
+            running = 0;
+        }
+        if cmd == "/exit" {
+            running = 0;
+        }
+        if cmd == "/help" {
+            help();
+        }
+        if cmd == "/loot" {
+            add_loot();
+        }
+        if cmd == "/quest" {
+            add_quest();
+        }
+        if cmd == "/gold" {
+            add_gold_tx();
+        }
+        if cmd == "/inv" {
+            show_inventory();
+        }
+        if cmd == "/quests" {
+            show_quests();
+        }
+        if cmd == "/status" {
+            show_status();
+        }
+        if cmd == "/report" {
+            write_report();
+        }
+
+        if cmd != ""
+            && cmd != "/exit"
+            && cmd != "/help"
+            && cmd != "/loot"
+            && cmd != "/quest"
+            && cmd != "/gold"
+            && cmd != "/inv"
+            && cmd != "/quests"
+            && cmd != "/status"
+            && cmd != "/report"
+        {
+            fmt.println("unknown command, type /help");
+        }
+    }
+    fmt.println("bye");
+}
+
+fun main() {
+    ensure_store();
+    help();
+    do {
+        fmt.println("== Enter command ==");
+    } while false;
+    repl();
+}

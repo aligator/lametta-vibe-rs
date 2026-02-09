@@ -1,0 +1,3 @@
+fun fmt_println(str message) {
+    __print(message);
+}

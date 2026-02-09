@@ -1,0 +1,7 @@
+fun main() {
+    match 2 with {
+        1 => print("one");
+        2 => print("two");
+        _ => print("other");
+    }
+}

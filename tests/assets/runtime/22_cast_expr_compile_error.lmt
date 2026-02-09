@@ -1,0 +1,4 @@
+fun main() {
+    let int x = cast<int>("42");
+    print(x);
+}

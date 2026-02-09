@@ -1,0 +1,8 @@
+fun main() {
+    let int x = 5;
+    if x > 10 {
+        print("big");
+    } else {
+        print("small");
+    }
+}

@@ -1,0 +1,8 @@
+fun sum(int head, int tail ...) -> (int out) {
+    let int out = head;
+    return out;
+}
+
+fun main() {
+    print(sum(5, 1, 2, 3));
+}

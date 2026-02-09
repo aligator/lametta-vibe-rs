@@ -1,0 +1,9 @@
+fun id(int x) -> (int out) {
+    let int out = x;
+    return out;
+}
+
+fun main() {
+    let int v = 1 |> id();
+    print(v);
+}

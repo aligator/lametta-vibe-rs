@@ -1,0 +1,15 @@
+fun strings_has_prefix(str s, str prefix) -> (bool ok) {
+    let bool ok = __has_prefix(s, prefix);
+}
+
+fun strings_trim_prefix(str s, str prefix) -> (str out) {
+    let str out = __trim_prefix(s, prefix);
+}
+
+fun strings_replace_all(str s, str from, str to) -> (str out) {
+    let str out = __replace_all(s, from, to);
+}
+
+fun strings_lines(str s) -> (vec<str> out) {
+    let vec<str> out = __lines(s);
+}
